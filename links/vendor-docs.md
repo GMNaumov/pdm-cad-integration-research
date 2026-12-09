@@ -99,10 +99,18 @@
 
 ## SOLIDWORKS PDM Reference API
 
-- **URL:** https://help.solidworks.com/2025/english/api/epdmapi/EPDM.Interop.epdm~EPDM.Interop.epdm.IEdmReference7~GetFirstChildPosition2.html
+- **URL:** https://help.solidworks.com/2026/English/api/epdmapi/EPDM.Interop.epdm~EPDM.Interop.epdm.IEdmReference10~GetFirstChildPosition4.html
 - **Тип:** документация производителя
-- **Релевантность:** Метод перечисления ссылок принимает версию и флаг разрешения локального чтения. Ноль выбирает последнюю версию.
+- **Релевантность:** В API 2026 GetFirstChildPosition4 начинает перечисление дочерних ссылок для указанной конфигурации. Предыдущие GetFirstChildPosition3 и GetFirstChildPosition2 помечены устаревшими.
 - **Темы:** api, references
+- **Системы:** solidworks-pdm, solidworks
+
+## SOLIDWORKS PDM Checkout and Check-in API
+
+- **URL:** https://help.solidworks.com/2025/english/api/epdmapi/EPDM.Interop.epdm~EPDM.Interop.epdm.IEdmFile5~UnlockFile.html
+- **Тип:** документация производителя
+- **Релевантность:** UnlockFile выполняет check-in и создаёт версию при изменении файла или карточки. Связанный LockFile выполняет checkout; для групповых операций документация рекомендует пакетные интерфейсы.
+- **Темы:** api, workspace, revision
 - **Системы:** solidworks-pdm, solidworks
 
 ## AutoCAD Vault Add-in
