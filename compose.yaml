@@ -1,0 +1,18 @@
+services:
+  reader:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    volumes:
+      - ./docs:/research/docs:ro
+      - ./links:/research/links:ro
+    environment:
+      ResearchRoot: /research
+  check:
+    image: python:3.12-slim
+    profiles: [test]
+    depends_on: [reader]
+    volumes:
+      - ./backend/check.py:/check.py:ro
+      - ./docs:/docs:ro
+    command: ["python", "/check.py"]
