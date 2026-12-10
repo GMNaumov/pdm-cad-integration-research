@@ -1,10 +1,10 @@
 ---
 title: "Windchill и Creo"
-tags: ["windchill","creo","native","bom"]
+tags: ["windchill","creo","native","bom","large-assemblies","configuration"]
 systems: ["windchill","creo"]
 pattern: native-integration
 status: draft
-sources: ["links/vendor-docs#windchill-cad-document-associations","links/vendor-docs#windchill-cad-workspaces"]
+sources: ["links/vendor-docs#windchill-cad-document-associations","links/vendor-docs#windchill-cad-workspaces", "links/large-assemblies#creo-and-windchill-simplified-representations", "links/large-assemblies#windchill-workspace-load-limiting"]
 ---
 
 Конструктор меняет CAD-сборку в рабочем пространстве. Инженеру по составу нужно знать, при каком действии изменение попадёт в структуру изделия и какие документы имеют право ею управлять.
@@ -12,6 +12,21 @@ sources: ["links/vendor-docs#windchill-cad-document-associations","links/vendor-
 ## Механизм
 
 Windchill различает CAD-документ и деталь (WTPart). Ассоциация связывает их. Тип Owner позволяет использовать документ для построения атрибутов и структуры. По справке PTC, несколько CAD-документов могут описывать одну деталь, но только один из них может иметь с ней связь Owner. Build по правилам создаёт связи использования между деталями. Появление ассоциации и появление строк состава можно наблюдать в разные моменты.
+
+## Большие сборки: представления и совместная работа
+
+Справка Windchill 12.0.2.0 описывает **Simplified Representation**: исключение или замещение компонентов и выбор объёма данных — полная модель, геометрия или графика. Для такого представления требуется скачать только нужное подмножество файлов. Это влияет и на передачу из PDM, и на CAD-сессию.
+
+Определение обычного представления находится в головном файле; его изменение требует checkout головной сборки. **External Simplified Representation** хранится отдельно и позволяет организовать работу над областями без checkout master. В Windchill концепция поддерживается через **Design Context**. Это не копирование деталей: контекст использует исходные компоненты.
+
+В **Windchill Plus 13.1.2.0** отдельно документирован контроль **Add to Workspace**:
+
+- `com.ptc.core.collectionsrv.engine.limitDependencyTracing` — предел сбора зависимостей; в справке указан пример значения по умолчанию 60 000 объектов;
+- `com.ptc.core.collectionsrv.engine.chunking.limit` — порог разделения запросов к method server. Обход заканчивает текущий уровень дерева, поэтому пакет может превышать порог.
+
+Эти параметры относятся к коллектору, а не к размеру геометрии в памяти. Их увеличение само по себе не является способом ускорения сборки.
+
+В пилоте сравнить две рабочие области с общей деталью: проверить резервирование детали и определения контекста, объём скачивания и сохранность полного состава после частичного открытия. Методика — в [разборе больших сборок](../01-integration-patterns/large-assemblies.md).
 
 ## Ограничения
 

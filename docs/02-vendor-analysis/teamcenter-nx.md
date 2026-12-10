@@ -1,10 +1,10 @@
 ---
 title: "Teamcenter и NX"
-tags: ["teamcenter","nx","native","revision"]
+tags: ["teamcenter","nx","native","revision","large-assemblies","lightweight","cache"]
 systems: ["teamcenter","nx","simcenter"]
 pattern: native-integration
 status: draft
-sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#nx-revision-rules","links/vendor-docs#nx-manager-cam","links/vendor-docs#simcenter-3d-solution-guide"]
+sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#nx-revision-rules","links/vendor-docs#nx-manager-cam","links/vendor-docs#simcenter-3d-solution-guide", "links/large-assemblies#nx-minimal-load-and-lightweight-display", "links/large-assemblies#nx-large-assemblies-with-teamcenter", "links/large-assemblies#teamcenter-fms-architecture-on-aws"]
 ---
 
 В управляемой сессии NX конструктор ищет объект Teamcenter по обозначению, ревизии и статусу. Для сборки выбор головной ревизии — лишь первый шаг: результат открытия зависит и от версий дочерних компонентов.
@@ -14,6 +14,16 @@ sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#n
 В курсе Siemens для Teamcenter 13 совместную сборку рассматривают вместе с изменением деталей и правилами выбора ревизий. Полезно различать идентичность изделия (Item), состояние конструкции (Item Revision) и связанные инженерные данные. Видимый конструктору файл реализует только часть этой модели.
 
 Похожие связи нужны за пределами CAD. В описании NX Manager CAM управляющая программа после постпроцессирования может стать вложением NC-операции, а технолог подбирает инструмент из библиотеки. Руководство Simcenter 3D указывает выявление устаревшего расчёта среди возможностей Teamcenter Simulation.
+
+## Большие сборки: область работы, геометрия и доставка
+
+В публикации Siemens от 14 ноября 2019 года **Minimally Load — Lightweight Display** объясняется через отображение фасет вместо точной B-rep. Команда **Show Exact** применяется к выбранным компонентам. Увеличение криволинейной поверхности может показать огранку: для работы с точной геометрией нужно учитывать фактическое состояние загрузки. Утверждение о режиме по умолчанию относится к анонсу выпуска декабря 2019 года.
+
+Курс **NX 12.0 Large Assemblies Management with Teamcenter Integration** перечисляет component groups и zones для организации области работы, reference sets для выбора отображаемого содержимого, representations, Wrap Assembly, Linked Exterior и arrangements. Программа включает функции Advanced Assemblies. Это конкретные направления проверки комплектации лицензии; перечень курса не заменяет описание команд выбранного релиза.
+
+Для доставки файлов есть отдельный слой **Teamcenter FMS**. Архитектурный документ AWS от 9 июля 2024 года, с. 5–6, различает **FSC** — общий серверный кэш — и **FCC** — персональный клиентский кэш в составе TCCS. Повторное использование файла в FCC и уменьшение геометрии в памяти NX решают разные части задачи. Этот документ не задаёт численных настроек кэша для конкретной сборки.
+
+Для пилота открыть один baseline сначала полностью, затем с облегчённым контекстом и выбранным точным узлом. Сравнить байты, память, время до редактирования и фактически разрешённые версии. Подробности и правила сохранения незагруженных ветвей — в [общем разборе больших сборок](../01-integration-patterns/large-assemblies.md).
 
 ## Ограничения
 
