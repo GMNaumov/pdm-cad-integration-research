@@ -1,13 +1,13 @@
 ---
 title: "Карта исследования"
-tags: ["overview","pdm","cad"]
-systems: ["teamcenter","windchill","enovia","smarteam"]
+tags: ["overview","pdm","cad","electrical","ecad"]
+systems: ["teamcenter","windchill","enovia","smarteam","ecad","altium","capital","e3-series"]
 pattern: overview
 status: draft
-sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#windchill-cad-document-associations","links/vendor-docs#catia-v5-save-scope","links/vendor-docs#smarteam-v5r18"]
+sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#windchill-cad-document-associations","links/vendor-docs#catia-v5-save-scope","links/vendor-docs#smarteam-v5r18","links/electrical-integration#prostep-ecad-mcad-idx","links/electrical-integration#prostep-kbl-versus-vec","links/electrical-integration#altium-activebom","links/electrical-integration#ipc-pdx-supply-chain"]
 ---
 
-Как открыть выпущенную сборку через год и получить именно те детали, с которыми её согласовали? Этот вопрос связывает управление файлами, выбор ревизий и правила построения состава изделия.
+Как открыть выпущенную сборку через год и получить именно те детали, с которыми её согласовали? Этот вопрос связывает управление файлами, выбор ревизий и правила построения состава изделия. Для электромеханического изделия к ним добавляются электрическая связность, версии библиотек, физические трассы и производственные данные.
 
 ## Маршрут исследования
 
@@ -16,8 +16,13 @@ sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#w
 | [Подходы к интеграции](01-integration-patterns/native-integration.md) | Где выполняется команда инженера, кто владеет данными и когда изменение увидят другие системы |
 | [Жизненный цикл CAD-данных](01-integration-patterns/cad-pdm-lifecycle.md) | Чем Save, checkout, check-in и release отличаются технически и как восстановить работу после сбоя |
 | [Большие сборки](01-integration-patterns/large-assemblies.md) | Работа с сотнями и тысячами компонентов: частичная загрузка, облегчённая геометрия, кэши и сохранность полного состава |
-| [Разбор систем](02-vendor-analysis/teamcenter-nx.md) | Сочетания CAD и PDM, включая [Vault и Inventor](02-vendor-analysis/inventor-vault.md) и [Windchill с CATIA V5](02-vendor-analysis/windchill-catia-large-assemblies.md) |
+| [Электротехнические данные](01-integration-patterns/electrical-data-management.md) | Логическая связность, физическая топология, библиотеки, варианты, EBOM и междоменный baseline |
+| [ECAD ↔ MCAD](01-integration-patterns/ecad-mcad-collaboration.md) | IDF, STEP и IDX; baseline, proposal, response, нативные компоненты и конфликты версий |
+| [Кабели и жгуты](01-integration-patterns/wire-harness-integration.md) | From-to, 3D-трасса, длины, оконцевание, formboard, KBL/VEC и суммарный расход провода |
+| [Печатные платы и BOM](01-integration-patterns/pcb-bom-integration.md) | Bare board и PCBA, designator, MPN/AML, DNP и alternate, Gerber/IPC-2581 и производственный выпуск |
+| [Разбор систем](02-vendor-analysis/teamcenter-nx.md) | Сочетания CAD и PDM, включая [Siemens E/E](02-vendor-analysis/siemens-electrical.md), [Windchill ECAD](02-vendor-analysis/windchill-ecad.md), [SOLIDWORKS Electrical](02-vendor-analysis/solidworks-electrical.md), [Altium](02-vendor-analysis/altium-ecad-mcad.md) и [Zuken](02-vendor-analysis/zuken-harness.md) |
 | [Концепция своей PDM](03-own-system-concept/architecture-options.md) | Выбор первого коннектора, границы транзакции и условия расширения |
+| [Электротехническая модель и EBOM](03-own-system-concept/electrical-bom-model.md) | Предлагаемые сущности, JSON-манифест, инварианты, перестроение EBOM и сквозная приёмка |
 | [Контракт фиксации сборки](03-own-system-concept/integration-api-contract.md) | JSON-манифест, SHA-256, идемпотентный commit, конкурентные правки и коды ответов |
 | [Критерии приёмки](03-own-system-concept/requirements.md) | Контрольная сборка, сценарии отказов и измеримые доказательства |
 | [Технологии сервиса](04-tech-stack/backend-service.md) | Как читатель получает статьи и проверяет источники |
@@ -39,6 +44,15 @@ sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#w
 | Облегчённая загрузка | Загрузка части данных модели с возможностью последующего получения нужной геометрии; конкретные ограничения зависят от CAD. |
 | Идемпотентность | Свойство повторной операции давать тот же логический результат без второго дубля. Для commit ключ связывается с точным содержимым запроса. |
 | Outbox | Запись исходящего события в той же транзакции, что и изменение данных. Позволяет не потерять публикацию при сбое между БД и брокером. |
+| ECAD / MCAD | Проектирование электротехники/электроники и механики. ECAD здесь включает как схемы и жгуты, так и печатные платы. |
+| Netlist / From-to | Структурированное описание электрических соединений. Для жгута дополнительно фиксирует концы проводников и контакты. |
+| Designator | Позиционное обозначение конкретного размещения компонента, например R12. Это не идентификатор типа детали. |
+| MPN / AML / ASL | Номер детали производителя, перечень разрешённых производителей и перечень разрешённых поставщиков. Это разные уровни компонентной модели. |
+| DNP / Not Fitted | Компонент присутствует в базовом проекте, но не устанавливается в выбранном варианте монтажа. |
+| Formboard | Уплощённое производственное представление жгута с ветвями, размерами, компонентами и таблицами. |
+| IDX | XML-протокол инкрементального ECAD/MCAD-обмена: baseline, предложения изменений и ответы. |
+| KBL / VEC | Отраслевые XML-модели обмена данными жгутов. KBL ориентирован на спецификацию одного жгута, VEC охватывает более широкую E/E-модель. |
+| Bare board / PCBA | Пустая изготовленная печатная плата и собранный узел с установленными компонентами. |
 
 ## Практический маршрут
 
@@ -48,6 +62,10 @@ sources: ["links/vendor-docs#teamcenter-integration-for-nx","links/vendor-docs#w
 4. Проверить [дубликаты и запоздалые события](01-integration-patterns/event-driven.md) для превью и расчётов.
 5. Собрать доказательства по [сценариям приёмки](03-own-system-concept/requirements.md), а не ограничиваться успешным запуском CAD.
 6. Повторить историческое открытие и догрузку на [больших сборках](01-integration-patterns/large-assemblies.md), измеряя структуру, передачу файлов и готовность к редактированию отдельно.
+7. Разделить [пять графов электротехнического изделия](01-integration-patterns/electrical-data-management.md): файлы, логическую связность, топологию, вхождения и EBOM.
+8. Пройти [ECAD/MCAD handshake](01-integration-patterns/ecad-mcad-collaboration.md) и убедиться, что доступность proposal не означает его принятие.
+9. Сравнить [структуру жгута](01-integration-patterns/wire-harness-integration.md) и [состав PCBA](01-integration-patterns/pcb-bom-integration.md): индивидуальные проводники и designator сохраняются после группировки BOM.
+10. Выполнить [сквозную электромеханическую приёмку](03-own-system-concept/electrical-bom-model.md) на корпусе, плате с вариантами и жгуте.
 
 ## Как читать результаты
 
