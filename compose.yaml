@@ -2,7 +2,7 @@ services:
   reader:
     build: .
     ports:
-      - "127.0.0.1:${PORT:-8080}:8080"
+      - "${PORT:-8080}:8080"
     volumes:
       - ./docs:/research/docs:ro
       - ./links:/research/links:ro
